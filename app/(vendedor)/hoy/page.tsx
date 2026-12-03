@@ -1,5 +1,6 @@
 'use client'
 // Hoy: la ruta del día con contador, mapa y acciones por parada (BRIEF §6 vendedor 1).
+import { textoYaVisto, useVistosSemana } from '@/components/vendedor/vistosSemana'
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { Phone, MessageCircle, Navigation, CheckCircle2, SkipForward, Undo2, Stethoscope, Clock, CircleMinus, XCircle, CalendarDays } from 'lucide-react'
@@ -30,6 +31,7 @@ type Datos = { pactadas?: Record<string, string>; paradas: ParadaDia[]; hoy: num
 
 export default function Hoy() {
   const { perfil, pendientes, esMedica, jornada, soloLectura } = useVendedor()
+  const vistos = useVistosSemana(esMedica)
   const [datos, setDatos] = useState<Datos | null>(null)
   const [guardadoEl, setGuardadoEl] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -242,6 +244,7 @@ export default function Hoy() {
                                 {v && <span className="text-xs font-medium text-green-700 dark:text-green-400"> · lo viste {fmtSoloHora(v.fecha_hora)}</span>}
                                 {falta && <span className="text-xs font-medium text-red-700 dark:text-red-400"> · no lo visitaste</span>}
                                 {noEstaba && <span className="text-xs font-medium text-amber-700 dark:text-amber-300"> · visita no realizada ({fmtSoloHora(noEstaba.fecha_hora)}): {quePaso(noEstaba.resultado?.nombre, noEstaba.detalle?.nombre)}</span>}
+                                {!v && o.medico && vistos?.get(o.medico.id) && <span className="block text-xs font-medium text-amber-800 dark:text-amber-300">{textoYaVisto(vistos.get(o.medico.id)!)}</span>}
                                 {textoRecupera(o) && <span className="block text-xs font-medium text-sky-800 dark:text-sky-300">↻ {textoRecupera(o)}</span>}
                               </span>
                             </li>

@@ -1,6 +1,7 @@
 'use client'
 // Visita médica: todos los médicos de la visitadora, con dónde atienden y si les toca visita.
 // Con señal, de la base; sin señal, los guardados en el celular.
+import { textoYaVisto, useVistosSemana } from '@/components/vendedor/vistosSemana'
 import { HistorialPlegable } from '@/components/vendedor/HistorialMedico'
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
@@ -23,6 +24,7 @@ export default function PaginaMedicos() {
   const [sinSenal, setSinSenal] = useState(false)
   const [q, setQ] = useState('')
   const [soloToca, setSoloToca] = useState(false)
+  const vistos = useVistosSemana()
   const clave = `medicos:${perfil.id}`
 
   useEffect(() => {
@@ -89,6 +91,7 @@ export default function PaginaMedicos() {
                   {toca && <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900 dark:bg-amber-950 dark:text-amber-200">toca visita</span>}
                 </div>
                 <p className="mt-1 text-xs text-tenue">Última visita: {m.ultima_visita ? hace(m.ultima_visita) : 'nunca'} · cada {m.frecuencia_dias} días</p>
+                {vistos?.get(m.id) && <p className="mt-1 rounded-md bg-amber-50 px-2 py-1 text-xs font-medium text-amber-900 dark:bg-amber-950 dark:text-amber-200">{textoYaVisto(vistos.get(m.id)!)}</p>}
                 <ul className="mt-2 flex flex-col gap-1">
                   {m.lugares.map((l) => (
                     <li key={l.lugar_id} className="flex items-center justify-between gap-2 text-sm">
