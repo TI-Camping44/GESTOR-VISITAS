@@ -2,6 +2,7 @@
 // Visita médica: el lugar (hospital, consultorio…) con los médicos que atienden ahí.
 // Desde acá se registra una visita por cada médico. Una sola dirección (/lugar?c=<id>):
 // una copia guardada sirve sin señal para cualquier lugar (ver public/sw.js).
+import { HistorialPlegable } from '@/components/vendedor/HistorialMedico'
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -288,6 +289,7 @@ export default function PaginaLugar() {
             <Link href={`/medicos/nuevo?id=${m.id}`} aria-label={`Editar a ${m.nombre}`} className="grid size-10 place-items-center rounded-lg border border-borde"><Pencil className="size-4" aria-hidden /></Link>
           </div>
         )}
+        {m.ultima_visita && noEsta !== m.id && <HistorialPlegable medicoId={m.id} />}
       </Tarjeta>
     )
   }

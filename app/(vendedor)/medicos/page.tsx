@@ -1,6 +1,7 @@
 'use client'
 // Visita médica: todos los médicos de la visitadora, con dónde atienden y si les toca visita.
 // Con señal, de la base; sin señal, los guardados en el celular.
+import { HistorialPlegable } from '@/components/vendedor/HistorialMedico'
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { Building2, MessageCircle, Pencil, Phone, Plus, Search } from 'lucide-react'
@@ -102,6 +103,7 @@ export default function PaginaMedicos() {
                   {wa && <a href={wa} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-lg border border-borde px-2.5 py-1.5 text-sm"><MessageCircle className="size-4" aria-hidden /> WhatsApp</a>}
                   <Link href={`/medicos/nuevo?id=${m.id}`} className="inline-flex items-center gap-1 rounded-lg border border-borde px-2.5 py-1.5 text-sm"><Pencil className="size-4" aria-hidden /> Editar</Link>
                 </div>
+                {m.ultima_visita && <HistorialPlegable medicoId={m.id} />}
               </Tarjeta>
             </li>
           )
