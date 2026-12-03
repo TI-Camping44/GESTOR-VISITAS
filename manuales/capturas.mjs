@@ -355,7 +355,20 @@ async function recupero() {
   })
 }
 
-const grupos = { recupero, noelia, tableros, ciclos, 'vend-c44': () => vendedor('v', 'hum'), 'vend-vit': () => vendedor('h', 'hug'), medica, 'panel-c44': panelC44, 'panel-vit': panelVit, 'no-visita': noVisita, 'medico-ausente': medicoAusente, 'para-hoy': paraHoy, gestion }
+// Visitas anteriores a cada médico con los comentarios (pedido de Noelia, 03/12).
+async function historial() {
+  await conMock('noe', true, async () => {
+    const p = await contexto(true); await p.context().setGeolocation({ latitude: -25.3011, longitude: -57.5961, accuracy: 9 })
+    await ir(p, '/visita?c=l1&m=m1', 3500)
+    await p.getByText(/Tus visitas anteriores/).first().evaluate((e) => e.scrollIntoView({ block: 'start' })); await p.evaluate(() => window.scrollBy(0, -140)); await espera(300); await foto(p, 'v-visita')
+    await ir(p, '/medicos', 3500)
+    const card = p.locator('li').filter({ has: p.getByText('Dr. Ramón Pérez', { exact: true }) }).first()
+    await card.getByRole('button', { name: 'Ver visitas anteriores' }).click(); await espera(2000)
+    await card.evaluate((e) => e.scrollIntoView({ block: 'start' })); await p.evaluate(() => window.scrollBy(0, -80)); await espera(300); await foto(p, 'v-medicos')
+  })
+}
+
+const grupos = { historial, recupero, noelia, tableros, ciclos, 'vend-c44': () => vendedor('v', 'hum'), 'vend-vit': () => vendedor('h', 'hug'), medica, 'panel-c44': panelC44, 'panel-vit': panelVit, 'no-visita': noVisita, 'medico-ausente': medicoAusente, 'para-hoy': paraHoy, gestion }
 for (const g of grupo === 'todos' ? Object.keys(grupos).filter((x) => !['no-visita', 'medico-ausente', 'para-hoy', 'ciclos', 'tableros', 'gestion'].includes(x)) : [grupo]) await grupos[g]()
 await browser.close()
 if (errores.length) console.log('ERRORES:\n' + [...new Set(errores)].join('\n'))

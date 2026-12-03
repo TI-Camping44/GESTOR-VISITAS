@@ -79,6 +79,8 @@ const visitas = [
   vis('vu2', 'hug', 'c13x', '11:20', hoy, { ruta_parada_id: null, observaciones: 'Prospecto: le interesa la línea deportiva, pidió lista de precios.', resultado: { nombre: 'Cotización' }, cliente: { razon_social: 'Gimnasio Fuerza Total', ciudad: 'Asunción' } }),
   vis('vn1', 'noe', 'l1', '09:35', hoy, { medico_id: 'm1', observaciones: 'Pidió más muestras del antiinflamatorio para la semana que viene.', productos: [{ producto: 'Artrodol 50 mg', muestras: 4 }, { producto: 'Vitalcal D', muestras: 0 }], resultado: { nombre: 'Presentó productos' }, lugar: { razon_social: lnom('l1') }, medico: med('m1'), cliente: { razon_social: lnom('l1') } }),
   vis('vn3', 'noe', 'l1', '09:50', hoy, { medico_id: 'm2', observaciones: 'De vacaciones hasta el lunes.', productos: [], resultado: { nombre: 'No estaba / no atendió' }, lugar: { razon_social: lnom('l1') }, medico: med('m2'), cliente: { razon_social: lnom('l1') } }),
+  vis('vh1', 'noe', 'l1', '10:20', sumar(hoy, -14), { medico_id: 'm1', observaciones: 'Le interesó el Artrodol para pacientes de rodilla. Pidió folleto con la dosis y volver en 2 semanas.', productos: [{ producto: 'Artrodol 50 mg', muestras: 6 }], resultado: { nombre: 'Visita efectiva' }, detalle: { nombre: 'Promoción' }, lugar: { razon_social: lnom('l1') }, medico: med('m1'), cliente: { razon_social: lnom('l1') } }),
+  vis('vh2', 'noe', 'l1', '09:50', sumar(hoy, -35), { medico_id: 'm1', observaciones: 'Atiende solo con turno; la secretaria es Carla. Mejor llegar antes de las 9:30.', productos: [], resultado: { nombre: 'Visita NO efectiva' }, detalle: { nombre: 'Cambió su horario' }, lugar: { razon_social: lnom('l1') }, medico: med('m1'), cliente: { razon_social: lnom('l1') } }),
   vis('vn2', 'noe', 'l2', '11:10', hoy, { medico_id: 'm3', productos: [{ producto: 'Gastrovit', muestras: 6 }], resultado: { nombre: 'Dejó muestras' }, lugar: { razon_social: lnom('l2') }, medico: med('m3'), cliente: { razon_social: lnom('l2') } }),
 ]
 const llegadas = [
@@ -254,6 +256,8 @@ createServer((req, res) => {
       else if (v === 'is.null') filas = filas.filter((r) => r[k] == null)
       else if (v === 'not.is.null') filas = filas.filter((r) => r[k] != null)
     }
+    const ord = url.searchParams.get('order')
+    if (ord && /^fecha_hora\.desc/.test(ord)) filas = [...filas].sort((x, y) => String(y.fecha_hora).localeCompare(String(x.fecha_hora)))
     const uno = (req.headers.accept || '').includes('vnd.pgrst.object')
     return json(uno ? (filas[0] ?? null) : filas, 200, { 'content-range': `0-${Math.max(0, filas.length - 1)}/${filas.length}` })
   })
