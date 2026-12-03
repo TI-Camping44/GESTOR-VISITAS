@@ -2,6 +2,7 @@
 // Visita médica: el lugar (hospital, consultorio…) con los médicos que atienden ahí.
 // Desde acá se registra una visita por cada médico. Una sola dirección (/lugar?c=<id>):
 // una copia guardada sirve sin señal para cualquier lugar (ver public/sw.js).
+import { textoYaVisto, useVistosSemana } from '@/components/vendedor/vistosSemana'
 import { HistorialPlegable } from '@/components/vendedor/HistorialMedico'
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
@@ -36,6 +37,7 @@ export default function PaginaLugar() {
   const [error, setError] = useState<string | null>(null)
   const [hoyVisitados, setHoyVisitados] = useState<Set<string>>(new Set())
   const [objetivos, setObjetivos] = useState<Objetivo[]>([])
+  const vistos = useVistosSemana()
   // La parada de hoy de este lugar (la de Hoy, o la que armó el supervisor si se abrió desde Lugares).
   const [paradaHoy, setParadaHoy] = useState<string | null>(parada)
   // Cómo quedó hoy cada médico: visitado o «no estaba» (con la hora).
@@ -251,6 +253,11 @@ export default function PaginaLugar() {
           {!orden && !visitado && toca && <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900 dark:bg-amber-950 dark:text-amber-200">toca visita</span>}
         </div>
         <p className="mt-1 text-xs text-tenue">Última visita: {m.ultima_visita ? hace(m.ultima_visita) : 'nunca'} · cada {m.frecuencia_dias} días</p>
+        {(() => {
+          // Ya lo vio esta semana en otro lugar (o en este, otro día): aviso para no repetir sin querer.
+          const ya = vistos?.get(m.id)
+          return ya && !(visitado && ya.lugar_id === lugarId) && <p className="mt-1 rounded-md bg-amber-50 px-2 py-1 text-xs font-medium text-amber-900 dark:bg-amber-950 dark:text-amber-200">{textoYaVisto(ya)}</p>
+        })()}
         {noEsta === m.id ? (
           <div className="mt-3 flex flex-col gap-2 rounded-lg bg-fondo p-3">
             {noEfectiva && noEfectiva.motivos.length > 0 && (

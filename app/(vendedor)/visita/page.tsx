@@ -4,6 +4,7 @@
 // Una sola dirección para todos los clientes (/visita?c=<id>): así una copia guardada
 // en el celular sirve sin señal para cualquier cliente (ver public/sw.js).
 // Visita médica: /visita?c=<lugar>&m=<médico> (productos presentados y muestras, sin pedido ni cobranza).
+import { textoYaVisto, useVistosSemana } from '@/components/vendedor/vistosSemana'
 import { HistorialMedico } from '@/components/vendedor/HistorialMedico'
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
@@ -47,6 +48,9 @@ export default function RegistrarVisita() {
   const router = useRouter()
   const { perfil, refrescarPendientes, nombreVendedor, esMedica, soloLectura, jornada, cargandoJornada, iniciarJornada } = useVendedor()
   const [iniciando, setIniciando] = useState(false)
+  // Ya lo vio en los últimos 7 días (atiende en varios lugares): se avisa (pedido de Noelia, 03/12).
+  const vistos = useVistosSemana()
+  const yaVisto = medicoId ? vistos?.get(medicoId) : undefined
   // Sin jornada no se guarda el recorrido: se avisa acá y al guardar (pedido de Sergio, 27/11).
   const sinJornada = !soloLectura && !cargandoJornada && !jornada
   const gps = useGps()
@@ -285,6 +289,7 @@ export default function RegistrarVisita() {
       </div>
 
       {medicoId && !medico && <Aviso tipo="alerta">Este médico no está guardado en el celular: abrí Médicos una vez con señal.</Aviso>}
+      {yaVisto && <Aviso tipo="alerta"><b>{textoYaVisto(yaVisto)}.</b> Fijate si hace falta visitarlo de nuevo esta semana.</Aviso>}
       {medicoId && <HistorialMedico medicoId={medicoId} limite={2} className="rounded-xl border border-borde bg-superficie p-3" />}
       {cliente.vendedor_id && cliente.vendedor_id !== perfil.id && (
         <Aviso tipo="alerta">Este cliente es de <b>{nombreVendedor(cliente.vendedor_id)}</b>. Si lo visitás, la visita queda a tu nombre y su vendedor la ve en el historial.</Aviso>
